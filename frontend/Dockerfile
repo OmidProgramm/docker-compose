@@ -1,11 +1,19 @@
 FROM node:24-alpine3.22
-RUN addgroup -S app && adduser -S app -G app
+
 WORKDIR /app
-RUN chown -R app:app /app
-USER app
-COPY --chown=app:app package*.json .
-RUN npm install
+
+RUN addgroup -S app && adduser -S app -G app
+
+COPY --chown=app:app package*.json ./
+
+RUN npm ci
+
 COPY --chown=app:app . .
-ENV REACT_APP_API_URL=http://localhost:3001
+
+USER app
+
+ENV VITE_API_URL=http://localhost:3001
+
 EXPOSE 3000
-RUN ["npm" , "dev"]
+
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
